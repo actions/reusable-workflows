@@ -8,7 +8,7 @@ on:
 
 jobs:
   validate-cached-dependency-records:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     name: Check licenses
     steps:
 
