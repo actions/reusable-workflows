@@ -44,10 +44,19 @@ jobs:
         run: npm run build
 
       - name: Compare the expected and actual dist directories
+        shell: bash
+        env:
+          DIST_PATH: ${{ inputs.dist-path }}
         run: |
-          if [ "$(git diff --ignore-space-at-eol ${{inputs.dist-path}} | wc -l)" -gt "0" ]; then
+          tracked_changes="$(git diff --ignore-space-at-eol --name-only HEAD -- "$DIST_PATH")"
+          untracked_files="$(git ls-files --others --exclude-standard -- "$DIST_PATH")"
+          if [ -n "$tracked_changes" ] || [ -n "$untracked_files" ]; then
             echo "Detected uncommitted changes after the build. See the status below:"
-            git diff
+            git diff --ignore-space-at-eol HEAD -- "$DIST_PATH"
+            if [ -n "$untracked_files" ]; then
+              echo "Untracked generated files:"
+              printf '%s\n' "$untracked_files" | sed 's/^/  /'
+            fi
             exit 1
           fi
         id: diff
